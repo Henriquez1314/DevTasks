@@ -67,6 +67,7 @@ namespace DevTasks.Services
             }
 
             task.CreatedAt = DateTime.UtcNow;
+            task.DueDate = NormalizeToUtc(task.DueDate);
             _db.Tasks.Add(task);
             await _db.SaveChangesAsync();
             return task;
@@ -87,7 +88,7 @@ namespace DevTasks.Services
 
             existing.Title = task.Title;
             existing.Description = task.Description;
-            existing.DueDate = task.DueDate;
+            existing.DueDate = NormalizeToUtc(task.DueDate);
             existing.Status = task.Status;
             existing.Priority = task.Priority;
             existing.ProjectId = task.ProjectId;
@@ -130,6 +131,22 @@ namespace DevTasks.Services
         public async Task<bool> ProjectExistsAsync(int projectId)
         {
             return await _db.Projects.AnyAsync(p => p.Id == projectId);
+        }
+
+        /// <summary>
+        /// Npgsql solo admite DateTime con Kind=Utc para columnas timestamp with time zone.
+        /// Los enlaces de formularios y JSON producen fechas con Kind=Unspecified.
+        /// </summary>
+        private static DateTime? NormalizeToUtc(DateTime? value)
+        {
+            if (!value.HasValue)
+            {
+                return null;
+            }
+
+            return value.Value.Kind == DateTimeKind.Utc
+                ? value.Value
+                : DateTime.SpecifyKind(value.Value.Date, DateTimeKind.Utc);
         }
     }
 }

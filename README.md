@@ -144,7 +144,7 @@ DevTasks/
 
 - **.NET 10 SDK** (verificado con 10.0.303).
 - **Visual Studio 2026** (o VS Code / CLI `dotnet`).
-- **PostgreSQL 16+** en ejecución local (o un servidor accesible).
+- **PostgreSQL 18** (verificado con PostgreSQL 18.7; compatible con 16+) en ejecución local o un servidor accesible, y opcionalmente **pgAdmin 4** para inspeccionar la base de datos.
 - `dotnet-ef` 9.x para trabajar con migraciones (opcional, la app aplica migraciones al arrancar):
   ```bash
   dotnet tool install --global dotnet-ef --version 9.0.4
@@ -154,34 +154,34 @@ DevTasks/
 
 ## 🗄️ Configuración de PostgreSQL
 
-1. Crea la base de datos (ejemplo con `psql` o pgAdmin):
+1. Crea la base de datos `DevTasksDb` (con `psql` o pgAdmin 4):
 
    ```sql
-   CREATE DATABASE devtasks;
+   CREATE DATABASE "DevTasksDb";
    ```
 
-2. Configura la credencial **fuera del código fuente**. `appsettings.json` contiene únicamente un *placeholder* (`Password=CHANGE_ME`), nunca una contraseña real. Elige una de estas opciones:
+2. Configura la credencial **fuera del código fuente**. `appsettings.json` contiene únicamente un *placeholder* (`Password=CHANGE_ME`), nunca una contraseña real. El proyecto declara `<UserSecretsId>devtasks-portfolio-2026</UserSecretsId>`, por lo que los secretos se guardan en `%APPDATA%\Microsoft\UserSecrets\devtasks-portfolio-2026\secrets.json` (excluido del repositorio). Elige una de estas opciones:
 
-   **Opción A — User Secrets (recomendada en Visual Studio 2026):**
+   **Opción A — User Secrets (recomendada para desarrollo; entorno `Development`):**
    ```bash
    cd DevTasks
-   dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Host=localhost;Port=5432;Database=devtasks;Username=TU_USUARIO;Password=TU_PASSWORD"
+   dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Host=localhost;Port=5432;Database=DevTasksDb;Username=postgres;Password=TU_PASSWORD"
    ```
 
-   **Opción B — Variable de entorno:**
+   **Opción B — Variable de entorno (recomendada para producción / contenedores):**
    ```powershell
-   $env:ConnectionStrings__DefaultConnection = "Host=localhost;Port=5432;Database=devtasks;Username=TU_USUARIO;Password=TU_PASSWORD"
+   $env:ConnectionStrings__DefaultConnection = "Host=localhost;Port=5432;Database=DevTasksDb;Username=postgres;Password=TU_PASSWORD"
    ```
 
-   En Visual Studio 2026: clic derecho sobre el proyecto → **Manage User Secrets**.
+   En Visual Studio 2026: clic derecho sobre el proyecto → **Manage User Secrets**. Para producción, inyecta la cadena mediante variables de entorno o un gestor de secretos (Azure Key Vault, Kubernetes Secrets, etc.); nunca la versiones.
 
-> Al iniciar la aplicación se aplican las migraciones pendientes y, si la base de datos está vacía, se cargan **3 proyectos y 8 tareas de demostración** (`DbInitializer`). Si PostgreSQL no está disponible, la aplicación registra un error crítico y **falla explícitamente** en lugar de simular datos.
+> Al iniciar la aplicación se aplican las migraciones pendientes y, si la base de datos está vacía, se cargan **3 proyectos y 8 tareas de demostración** (`DbInitializer`). Si PostgreSQL no está disponible o la credencial es incorrecta, la aplicación registra un error crítico y **falla explícitamente** en lugar de simular datos. Los errores de base de datos en la API se devuelven como JSON `503` sin exponer la cadena de conexión; `Npgsql` exige fechas `DateTime` en UTC para `timestamp with time zone`, por lo que `TaskService` normaliza `DueDate` a UTC.
 
 ---
 
 ## 🚀 Migraciones
 
-Las migraciones ya están generadas en `DevTasks/Data/Migrations`. Para aplicarlas manualmente:
+La migración **`20261222163948_InitialCreate`** ya está generada en `DevTasks/Data/Migrations` y ejecutada contra `DevTasksDb`. Crea las tablas **`Projects`** y **`Tasks`** (clave foránea `FK_Tasks_Projects_ProjectId` con `ON DELETE CASCADE`, índices `IX_Tasks_ProjectId`, `IX_Tasks_Status`, `IX_Tasks_Priority`, `IX_Tasks_DueDate`) además de **`__EFMigrationsHistory`**. Para aplicarla manualmente:
 
 ```bash
 dotnet ef database update --project DevTasks/DevTasks.csproj --startup-project DevTasks/DevTasks.csproj
@@ -205,12 +205,15 @@ dotnet ef migrations add NombreCambio --project DevTasks/DevTasks.csproj --start
 5. Documentación de la API: `https://localhost:7069/swagger`.
 
 ### Desde la línea de comandos
-```bash
+```powershell
 dotnet restore DevTasks.slnx
 dotnet build DevTasks.slnx
+$env:ASPNETCORE_ENVIRONMENT = "Development"   # necesario para cargar User Secrets
 dotnet run --project DevTasks/DevTasks.csproj --launch-profile https
 dotnet test DevTasks.slnx
 ```
+
+> En `Development` la aplicación abre `/swagger` y la página de error de desarrollador; en `Production` usa `/Home/Error` y HSTS. Si ejecutas sin `--launch-profile`, indica el puerto con `--urls "http://localhost:5188"`.
 
 ---
 
@@ -280,7 +283,17 @@ Cobertura:
 - **16 pruebas unitarias** (`TaskService`, `ProjectService`, `DashboardService`, validaciones de DTOs y enums) con EF Core InMemory.
 - **8 pruebas de integración HTTP** con `WebApplicationFactory`: redirección y render del Dashboard, filtros de tareas, listado/detalle de proyectos, Swagger JSON, CRUD y validaciones de ambos controladores API, formularios MVC con antiforgery y endpoint AJAX `ChangeStatus`.
 
-> **Nota de transparencia:** en el entorno donde se desarrolló el proyecto no había un servidor PostgreSQL en ejecución, por lo que **no se ejecutaron pruebas de integración contra PostgreSQL real**. Las pruebas HTTP sustituyen únicamente el proveedor de EF Core en el host de pruebas; la aplicación en ejecución usa Npgsql y aplica la migración `InitialCreate` al arrancar. Para validar la conexión real, configura PostgreSQL según la sección anterior y ejecuta la aplicación.
+### Verificación contra PostgreSQL 18 real (`DevTasksDb`)
+
+Comprobado con el servidor local en `localhost:5432`, usuario `postgres`, credencial en User Secrets:
+
+- `dotnet ef database update`: migración `20261222163948_InitialCreate` aplicada; tablas `Projects`, `Tasks` y `__EFMigrationsHistory` verificadas en PostgreSQL / pgAdmin 4 (PK, FK con `ON DELETE CASCADE` y 4 índices).
+- Arranque de la aplicación: migración detectada como al día y seed de **3 proyectos / 8 tareas** insertado en PostgreSQL.
+- CRUD real verificado por API REST (`POST`, `GET`, `PUT`, `PATCH`, `DELETE`) y por formulario MVC con antiforgery, incluidos filtros combinados, validación `400` de proyecto inexistente y eliminación en cascada (`204` → `404`).
+- Persistencia verificada tras detener y volver a arrancar la aplicación: los registros creados permanecen y el seed **no duplica** datos.
+- Fallo de conexión verificado con credencial incorrecta: la aplicación falla explícitamente con `28P01` sin recurrir a datos simulados.
+
+> Las 24 pruebas automatizadas usan EF Core InMemory **únicamente en el host de pruebas** (`DevTasksTestFactory` / `TestDbContextFactory`) para que `dotnet test` sea reproducible sin depender de un servidor externo. La aplicación en ejecución usa exclusivamente Npgsql contra PostgreSQL.
 
 ---
 

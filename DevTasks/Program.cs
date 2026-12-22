@@ -3,6 +3,7 @@ using System.Text.Json.Serialization;
 using DevTasks.Data;
 using DevTasks.Services;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -91,6 +92,33 @@ app.UseStaticFiles();
 app.UseRouting();
 
 app.UseAuthorization();
+
+// Manejo de errores de PostgreSQL en la API: respuesta JSON clara sin exponer credenciales.
+app.Use(async (context, next) =>
+{
+    try
+    {
+        await next();
+    }
+    catch (Exception ex) when (ex is NpgsqlException || ex is DbUpdateException || ex.InnerException is NpgsqlException)
+    {
+        var logger = context.RequestServices.GetRequiredService<ILogger<Program>>();
+        logger.LogError(ex, "Error de base de datos al procesar {Method} {Path}", context.Request.Method, context.Request.Path);
+
+        if (context.Request.Path.StartsWithSegments("/api") && !context.Response.HasStarted)
+        {
+            context.Response.Clear();
+            context.Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
+            await context.Response.WriteAsJsonAsync(new
+            {
+                message = "No se pudo completar la operación contra PostgreSQL. Compruebe la conexión e inténtelo de nuevo."
+            });
+            return;
+        }
+
+        throw;
+    }
+});
 
 app.MapControllers();
 app.MapControllerRoute(
