@@ -91,6 +91,7 @@ Swagger / Clientes HTTP     →  Controllers Api  →  DTOs + MappingExtensions
 - **DTOs / MappingExtensions**: contrato de la API y conversión explícita entidad ↔ DTO.
 - **Data**: `DevTasksDbContext` (configuración de entidades, índices, relaciones) y `DbInitializer` (migraciones + datos demo).
 - **GlobalUsings.cs**: alias `TaskEntity`, `Task` y `TaskStatus` para resolver la colisión entre la entidad `Task` / enum `TaskStatus` y `System.Threading.Tasks`.
+- **Frontend**: `_Layout.cshtml` carga únicamente `wwwroot/css/site.css` y `wwwroot/js/site.js` (sin Bootstrap ni jQuery). Los archivos de `wwwroot/lib` son residuales de la plantilla inicial de Visual Studio y no se referencian.
 
 ---
 
