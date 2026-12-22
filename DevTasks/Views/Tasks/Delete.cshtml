@@ -1,0 +1,26 @@
+@model TaskEntity
+@{
+    ViewData["Title"] = "Eliminar tarea";
+}
+
+<div class="section-header">
+    <div>
+        <h2 class="section-title">Eliminar tarea</h2>
+        <p class="section-subtitle">Confirma antes de eliminar este registro</p>
+    </div>
+    <a asp-action="Index" class="btn btn-outline">Volver</a>
+</div>
+
+<div class="card confirm-box">
+    <div class="card-body">
+        <p>¿Estás seguro de que deseas eliminar la tarea <strong>@Model.Title</strong>?</p>
+        <div class="confirm-hint">Esta acción no se puede deshacer. El proyecto <strong>@Model.Project.Name</strong> no se verá afectado.</div>
+        <div class="form-actions">
+            <form asp-action="Delete" method="post" data-confirm="¿Eliminar la tarea '@Model.Title'?">
+                <input type="hidden" asp-for="Id" />
+                <button type="submit" class="btn btn-danger-solid">Sí, eliminar tarea</button>
+                <a asp-action="Index" class="btn btn-outline">Cancelar</a>
+            </form>
+        </div>
+    </div>
+</div>

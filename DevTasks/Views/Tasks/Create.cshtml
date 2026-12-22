@@ -1,0 +1,21 @@
+@model TaskEntity
+@{
+    ViewData["Title"] = "Nueva tarea";
+    ViewData["FormAction"] = "Create";
+    ViewData["SubmitLabel"] = "Crear tarea";
+    ViewData["IsCreate"] = true;
+}
+
+<div class="section-header">
+    <div>
+        <h2 class="section-title">Nueva tarea</h2>
+        <p class="section-subtitle">Asocia la tarea a un proyecto y define su estado y prioridad</p>
+    </div>
+    <a asp-action="Index" class="btn btn-outline">Volver</a>
+</div>
+
+<div class="card form-card wide">
+    <div class="card-body">
+        @await Html.PartialAsync("_Form", Model)
+    </div>
+</div>

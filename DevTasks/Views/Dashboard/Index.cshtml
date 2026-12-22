@@ -1,0 +1,164 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="page-intro">
+    <div>
+        <h2>Resumen de tu espacio de trabajo</h2>
+        <p>Consulta el estado de tus proyectos y tareas en tiempo real desde PostgreSQL.</p>
+    </div>
+    <a asp-controller="Tasks" asp-action="Index" class="btn">Ver todas las tareas</a>
+</div>
+
+<section class="stats-grid" aria-label="Estadísticas generales">
+    <div class="stat-card">
+        <div class="stat-top">
+            <span class="stat-label">Total de proyectos</span>
+            <span class="stat-icon icon-purple">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg>
+            </span>
+        </div>
+        <div class="stat-value">@Model.TotalProjects</div>
+        <div class="stat-meta"><a asp-controller="Projects" asp-action="Index">Explorar proyectos →</a></div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-top">
+            <span class="stat-label">Total de tareas</span>
+            <span class="stat-icon icon-purple">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2" /></svg>
+            </span>
+        </div>
+        <div class="stat-value">@Model.TotalTasks</div>
+        <div class="stat-meta"><a asp-controller="Tasks" asp-action="Index">Ver listado →</a></div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-top">
+            <span class="stat-label">Pendientes</span>
+            <span class="stat-icon icon-amber">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+            </span>
+        </div>
+        <div class="stat-value">@Model.PendingTasks</div>
+        <div class="stat-meta"><a asp-controller="Tasks" asp-action="Index" asp-route-Status="Pending">Filtrar pendientes →</a></div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-top">
+            <span class="stat-label">En progreso</span>
+            <span class="stat-icon icon-blue">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1" /><circle cx="12" cy="12" r="3" /></svg>
+            </span>
+        </div>
+        <div class="stat-value">@Model.InProgressTasks</div>
+        <div class="stat-meta"><a asp-controller="Tasks" asp-action="Index" asp-route-Status="InProgress">Filtrar en progreso →</a></div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-top">
+            <span class="stat-label">Completadas</span>
+            <span class="stat-icon icon-green">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5" /></svg>
+            </span>
+        </div>
+        <div class="stat-value">@Model.CompletedTasks</div>
+        <div class="stat-meta"><a asp-controller="Tasks" asp-action="Index" asp-route-Status="Completed">Filtrar completadas →</a></div>
+    </div>
+</section>
+
+<div class="card progress-card">
+    <div class="card-body">
+        <div class="progress-header">
+            <span class="progress-title">Progreso global de tareas</span>
+            <span class="progress-percent">@Model.CompletionPercentage.ToString("0.0")%</span>
+        </div>
+        <div class="progress-track" role="progressbar" aria-valuenow="@Model.CompletionPercentage" aria-valuemin="0" aria-valuemax="100">
+            <div class="progress-fill" style="width: @Model.CompletionPercentage.ToString(System.Globalization.CultureInfo.InvariantCulture)%"></div>
+        </div>
+        <div class="progress-footer">
+            <span>@Model.CompletedTasks de @Model.TotalTasks tareas completadas</span>
+            <span>@(Model.TotalTasks - Model.CompletedTasks) tareas abiertas</span>
+        </div>
+    </div>
+</div>
+
+<div class="dashboard-grid">
+    <section class="card">
+        <div class="card-header">
+            <div>
+                <h2 class="card-title">Actividad reciente</h2>
+                <p class="card-subtitle">Últimas tareas registradas</p>
+            </div>
+            <a asp-controller="Tasks" asp-action="Index" class="btn btn-soft btn-sm">Ver todas</a>
+        </div>
+        <div class="card-body">
+            @if (Model.RecentActivity.Count == 0)
+            {
+                <div class="empty-state">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2" /></svg>
+                    <h3>Aún no hay tareas</h3>
+                    <p>Crea tu primera tarea para comenzar a registrar actividad.</p>
+                    <a asp-controller="Tasks" asp-action="Create" class="btn btn-primary btn-sm">Nueva tarea</a>
+                </div>
+            }
+            else
+            {
+                <ul class="activity-list">
+                    @foreach (var item in Model.RecentActivity)
+                    {
+                        <li class="activity-item">
+                            <span class="activity-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4" /><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" /></svg>
+                            </span>
+                            <div class="activity-info">
+                                <a asp-controller="Tasks" asp-action="Details" asp-route-id="@item.TaskId" class="activity-title">@item.Title</a>
+                                <span class="activity-sub">@item.ProjectName · @item.CreatedAt.ToString("dd/MM/yyyy")</span>
+                            </div>
+                            <span class="badge @item.StatusBadgeClass activity-badge">@item.StatusLabel</span>
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+    </section>
+
+    <section class="card">
+        <div class="card-header">
+            <div>
+                <h2 class="card-title">Avance por proyecto</h2>
+                <p class="card-subtitle">Tareas completadas sobre el total</p>
+            </div>
+            <a asp-controller="Projects" asp-action="Index" class="btn btn-soft btn-sm">Proyectos</a>
+        </div>
+        <div class="card-body">
+            @if (Model.ProjectSummaries.Count == 0)
+            {
+                <div class="empty-state">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg>
+                    <h3>Sin proyectos</h3>
+                    <p>Crea un proyecto para organizar tus tareas.</p>
+                    <a asp-controller="Projects" asp-action="Create" class="btn btn-primary btn-sm">Nuevo proyecto</a>
+                </div>
+            }
+            else
+            {
+                <div class="summary-list">
+                    @foreach (var project in Model.ProjectSummaries)
+                    {
+                        <div class="summary-row">
+                            <div class="summary-row-head">
+                                <a asp-controller="Projects" asp-action="Details" asp-route-id="@project.ProjectId">@project.Name</a>
+                                <span class="summary-count">@project.CompletedTasks / @project.TotalTasks · @project.ProgressPercentage%</span>
+                            </div>
+                            <div class="progress-track">
+                                <div class="progress-fill" style="width: @project.ProgressPercentage%"></div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </section>
+</div>

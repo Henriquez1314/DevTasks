@@ -1,0 +1,41 @@
+@model TaskEntity
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<div class="section-header">
+    <div>
+        <h2 class="section-title">@Model.Title</h2>
+        <p class="section-subtitle">Detalle de la tarea</p>
+    </div>
+    <div class="section-actions">
+        <a asp-action="Index" class="btn btn-outline">Volver</a>
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-soft">Editar</a>
+        <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-danger">Eliminar</a>
+    </div>
+</div>
+
+<div class="details-grid">
+    <section class="card">
+        <div class="card-header">
+            <div>
+                <h3 class="card-title">Información de la tarea</h3>
+                <p class="card-subtitle">Datos almacenados en PostgreSQL</p>
+            </div>
+            <span class="badge @Model.Status.GetStatusBadgeClass()">@Model.Status.GetDisplayName()</span>
+        </div>
+        <div class="card-body">
+            <div class="detail-list">
+                <div class="detail-row"><span>ID</span><span>#@Model.Id</span></div>
+                <div class="detail-row"><span>Título</span><span>@Model.Title</span></div>
+                <div class="detail-row"><span>Proyecto</span><span><a asp-controller="Projects" asp-action="Details" asp-route-id="@Model.ProjectId">@Model.Project.Name</a></span></div>
+                <div class="detail-row"><span>Estado</span><span>@Model.Status.GetDisplayName()</span></div>
+                <div class="detail-row"><span>Prioridad</span><span><span class="badge @Model.Priority.GetPriorityBadgeClass()">@Model.Priority.GetDisplayName()</span></span></div>
+                <div class="detail-row"><span>Fecha de creación</span><span>@Model.CreatedAt.ToString("dd/MM/yyyy HH:mm") UTC</span></div>
+                <div class="detail-row"><span>Fecha límite</span><span>@(Model.DueDate.HasValue ? Model.DueDate.Value.ToString("dd/MM/yyyy") : "Sin fecha límite")</span></div>
+            </div>
+            <h4 style="margin: 22px 0 8px; font-size: .88rem;">Descripción</h4>
+            <p class="detail-description">@(string.IsNullOrWhiteSpace(Model.Description) ? "Sin descripción registrada." : Model.Description)</p>
+        </div>
+    </section>
+</div>

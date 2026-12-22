@@ -1,0 +1,21 @@
+@model TaskEntity
+@{
+    ViewData["Title"] = "Editar tarea";
+    ViewData["FormAction"] = "Edit";
+    ViewData["SubmitLabel"] = "Guardar cambios";
+    ViewData["IsCreate"] = false;
+}
+
+<div class="section-header">
+    <div>
+        <h2 class="section-title">Editar tarea</h2>
+        <p class="section-subtitle">@Model.Title</p>
+    </div>
+    <a asp-action="Index" class="btn btn-outline">Volver</a>
+</div>
+
+<div class="card form-card wide">
+    <div class="card-body">
+        @await Html.PartialAsync("_Form", Model)
+    </div>
+</div>

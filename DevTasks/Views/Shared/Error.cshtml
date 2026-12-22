@@ -1,0 +1,18 @@
+﻿@model ErrorViewModel
+@{
+    ViewData["Title"] = "Error";
+}
+
+<div class="card confirm-box">
+    <div class="card-body">
+        <h2 class="section-title">Se produjo un error</h2>
+        <p>No se pudo completar la solicitud. Comprueba la conexión con PostgreSQL y vuelve a intentarlo.</p>
+        @if (Model.ShowRequestId)
+        {
+            <p class="text-muted">Identificador de la solicitud: <code>@Model.RequestId</code></p>
+        }
+        <div class="form-actions">
+            <a asp-controller="Dashboard" asp-action="Index" class="btn btn-primary">Volver al inicio</a>
+        </div>
+    </div>
+</div>

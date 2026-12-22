@@ -1,0 +1,19 @@
+﻿@{
+    ViewData["Title"] = "Privacidad";
+}
+
+<div class="section-header">
+    <div>
+        <h2 class="section-title">Privacidad</h2>
+        <p class="section-subtitle">Información sobre el tratamiento de datos de DevTasks</p>
+    </div>
+    <a asp-controller="Dashboard" asp-action="Index" class="btn btn-outline">Volver al dashboard</a>
+</div>
+
+<div class="card form-card">
+    <div class="card-body">
+        <p>DevTasks es una aplicación de demostración para gestión de proyectos y tareas.</p>
+        <p>Los datos se almacenan únicamente en la instancia de PostgreSQL configurada por el desarrollador y no se envían a terceros ni se recopilan datos personales de los usuarios.</p>
+        <p>Las credenciales de conexión se gestionan fuera del código fuente mediante User Secrets o variables de entorno.</p>
+    </div>
+</div>

@@ -1,0 +1,20 @@
+@model Project
+@{
+    ViewData["Title"] = "Nuevo proyecto";
+    ViewData["FormAction"] = "Create";
+    ViewData["SubmitLabel"] = "Crear proyecto";
+}
+
+<div class="section-header">
+    <div>
+        <h2 class="section-title">Nuevo proyecto</h2>
+        <p class="section-subtitle">Define los datos básicos para agrupar tus tareas</p>
+    </div>
+    <a asp-action="Index" class="btn btn-outline">Volver</a>
+</div>
+
+<div class="card form-card">
+    <div class="card-body">
+        @await Html.PartialAsync("_Form", Model)
+    </div>
+</div>

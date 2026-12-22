@@ -1,0 +1,71 @@
+@model Project
+@{
+    ViewData["Title"] = Model.Name;
+}
+
+<div class="section-header">
+    <div>
+        <h2 class="section-title">@Model.Name</h2>
+        <p class="section-subtitle">Detalle del proyecto y sus tareas asociadas</p>
+    </div>
+    <div class="section-actions">
+        <a asp-action="Index" class="btn btn-outline">Volver</a>
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-soft">Editar proyecto</a>
+        <a asp-controller="Tasks" asp-action="Create" asp-route-projectId="@Model.Id" class="btn btn-primary">Nueva tarea</a>
+    </div>
+</div>
+
+<div class="details-grid">
+    <section class="card">
+        <div class="card-header">
+            <div>
+                <h3 class="card-title">Información general</h3>
+                <p class="card-subtitle">Datos almacenados en PostgreSQL</p>
+            </div>
+            <span class="badge @Model.Status.GetProjectStatusBadgeClass()">@Model.Status.GetDisplayName()</span>
+        </div>
+        <div class="card-body">
+            <div class="detail-list">
+                <div class="detail-row"><span>ID</span><span>#@Model.Id</span></div>
+                <div class="detail-row"><span>Nombre</span><span>@Model.Name</span></div>
+                <div class="detail-row"><span>Fecha de creación</span><span>@Model.CreatedAt.ToString("dd/MM/yyyy HH:mm") UTC</span></div>
+                <div class="detail-row"><span>Estado</span><span>@Model.Status.GetDisplayName()</span></div>
+                <div class="detail-row"><span>Total de tareas</span><span>@Model.Tasks.Count</span></div>
+            </div>
+            <h4 style="margin: 22px 0 8px; font-size: .88rem;">Descripción</h4>
+            <p class="detail-description">@(string.IsNullOrWhiteSpace(Model.Description) ? "Sin descripción registrada." : Model.Description)</p>
+        </div>
+    </section>
+
+    <section class="card">
+        <div class="card-header">
+            <h3 class="card-title">Tareas del proyecto</h3>
+            <a asp-controller="Tasks" asp-action="Index" asp-route-ProjectId="@Model.Id" class="btn btn-outline btn-sm">Filtrar</a>
+        </div>
+        <div class="card-body" style="padding-top: 0;">
+            @if (Model.Tasks.Count == 0)
+            {
+                <div class="empty-state">
+                    <h3>Sin tareas</h3>
+                    <p>Añade la primera tarea a este proyecto.</p>
+                    <a asp-controller="Tasks" asp-action="Create" asp-route-projectId="@Model.Id" class="btn btn-primary btn-sm">Crear tarea</a>
+                </div>
+            }
+            else
+            {
+                <ul class="activity-list">
+                    @foreach (var task in Model.Tasks.OrderByDescending(t => t.CreatedAt))
+                    {
+                        <li class="activity-item">
+                            <div class="activity-info">
+                                <a asp-controller="Tasks" asp-action="Details" asp-route-id="@task.Id" class="activity-title">@task.Title</a>
+                                <span class="activity-sub">@task.Priority.GetDisplayName() · @(task.DueDate.HasValue ? "Límite: " + task.DueDate.Value.ToString("dd/MM/yyyy") : "Sin fecha límite")</span>
+                            </div>
+                            <span class="badge @task.Status.GetStatusBadgeClass() activity-badge">@task.Status.GetDisplayName()</span>
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+    </section>
+</div>

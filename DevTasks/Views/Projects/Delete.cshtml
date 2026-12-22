@@ -1,0 +1,28 @@
+@model Project
+@{
+    ViewData["Title"] = "Eliminar proyecto";
+}
+
+<div class="section-header">
+    <div>
+        <h2 class="section-title">Eliminar proyecto</h2>
+        <p class="section-subtitle">Confirma antes de eliminar este registro</p>
+    </div>
+    <a asp-action="Index" class="btn btn-outline">Volver</a>
+</div>
+
+<div class="card confirm-box">
+    <div class="card-body">
+        <p>¿Estás seguro de que deseas eliminar el proyecto <strong>@Model.Name</strong>?</p>
+        <div class="confirm-hint">
+            Esta acción también eliminará las <strong>@Model.Tasks.Count tarea(s)</strong> asociadas y no se puede deshacer.
+        </div>
+        <div class="form-actions">
+            <form asp-action="Delete" method="post" data-confirm="¿Eliminar '@Model.Name' y todas sus tareas? Esta acción no se puede deshacer.">
+                <input type="hidden" asp-for="Id" />
+                <button type="submit" class="btn btn-danger-solid">Sí, eliminar proyecto</button>
+                <a asp-action="Index" class="btn btn-outline">Cancelar</a>
+            </form>
+        </div>
+    </div>
+</div>
